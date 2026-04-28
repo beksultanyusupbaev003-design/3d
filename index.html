@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Quantum Nexus | Transdimensional Interface</title>
+    <!-- Google Fonts va Font Awesome -->
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            font-family: 'Space Grotesk', sans-serif;
+            color: #fff;
+            background-color: black;
+        }
+
+        canvas {
+            display: block;
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 0;
+        }
+
+        /* UI Overlay - cyberpunk glassmorphism */
+        .ui-container {
+            position: absolute;
+            z-index: 20;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+
+        .top-bar {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            right: 20px;
+            display: flex;
+            justify-content: space-between;
+            pointer-events: auto;
+            backdrop-filter: blur(12px);
+            background: rgba(0, 0, 0, 0.55);
+            border-radius: 32px;
+            padding: 12px 28px;
+            border: 1px solid rgba(0, 255, 255, 0.35);
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.2);
+            font-weight: 500;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            letter-spacing: 2px;
+            background: linear-gradient(135deg, #0ff, #f0f);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 0 5px rgba(0,255,255,0.5);
+        }
+
+        .stats {
+            display: flex;
+            gap: 24px;
+            font-family: monospace;
+            font-size: 1rem;
+        }
+
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #0ff;
+            text-shadow: 0 0 5px #0ff;
+        }
+
+        .central-panel {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0,0,0,0.7);
+            backdrop-filter: blur(20px);
+            border-radius: 48px;
+            padding: 12px 24px;
+            display: flex;
+            gap: 20px;
+            pointer-events: auto;
+            border: 1px solid rgba(255,0,255,0.4);
+            box-shadow: 0 0 35px rgba(255,0,255,0.3);
+            font-family: monospace;
+        }
+
+        button {
+            background: none;
+            border: 1.5px solid #0ff;
+            color: #0ff;
+            padding: 10px 24px;
+            border-radius: 40px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+            backdrop-filter: blur(5px);
+            font-family: 'Space Grotesk', monospace;
+        }
+
+        button:hover {
+            background: #0ff;
+            color: black;
+            box-shadow: 0 0 20px #0ff;
+            border-color: #0ff;
+            transform: scale(1.03);
+        }
+
+        .code-console {
+            position: absolute;
+            bottom: 30px;
+            right: 30px;
+            width: 320px;
+            background: rgba(0,0,0,0.75);
+            backdrop-filter: blur(12px);
+            border-radius: 20px;
+            border-left: 4px solid #f0f;
+            padding: 12px 18px;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            pointer-events: auto;
+            box-shadow: 0 0 20px rgba(255,0,255,0.3);
+            z-index: 25;
+        }
+
+        .code-console pre {
+            margin: 0;
+            color: #cfc;
+            overflow-x: auto;
+            white-space: pre-wrap;
+        }
+
+        .status-led {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background-color: #0f0;
+            box-shadow: 0 0 8px #0f0;
+            animation: pulse 1.5s infinite;
+            margin-right: 8px;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 0.4; transform: scale(0.8);}
+            100% { opacity: 1; transform: scale(1.2);}
+        }
+
+        .instruction {
+            position: absolute;
+            top: 50%;
+            left: 20px;
+            transform: translateY(-50%);
+            writing-mode: vertical-rl;
+            text-orientation: mixed;
+            background: rgba(0,0,0,0.4);
+            padding: 12px 6px;
+            border-radius: 30px;
+            font-size: 12px;
+            letter-spacing: 2px;
+            font-weight: 300;
+            backdrop-filter: blur(4px);
+            pointer-events: none;
+        }
+
+        @media (max-width: 700px) {
+            .code-console { display: none; }
+            .stats { font-size: 0.7rem; gap: 12px; }
+            .top-bar { padding: 8px 16px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="ui-container">
+    <div class="top-bar">
+        <div class="logo">
+            <i class="fas fa-brain"></i> QUANTUM•NEXUS
+        </div>
+        <div class="stats">
+            <div class="stat-item"><i class="fas fa-microchip"></i> <span id="cpuLoad">C++ KERNEL v4.2</span></div>
+            <div class="stat-item"><i class="fas fa-chart-line"></i> <span id="fps">FPS: --</span></div>
+            <div class="stat-item"><i class="fas fa-cube"></i> <span id="particleCount">PARTICLES: 65k</span></div>
+        </div>
+    </div>
+    
+    <div class="central-panel">
+        <button id="toggleOrbitBtn"><i class="fas fa-sync-alt"></i> ORBIT MODE</button>
+        <button id="chaosBtn"><i class="fas fa-bolt"></i> QUANTUM FLUX</button>
+        <button id="resetCamBtn"><i class="fas fa-camera"></i> RESET VIEW</button>
+    </div>
+
+    <div class="code-console">
+        <div><span class="status-led"></span> <strong style="color:#0ff;">[C++ REALTIME ENGINE]</strong></div>
+        <pre id="cppCodeBlock">// Quantum Render Kernel v9.8.2
+#include &lt;nexus/particle_system.h&gt;
+__forceinline void quasar_shader() {
+    static __m128i&nbsp;wave = _mm_set1_epi32(0x7FFFFFFF);
+    #pragma omp parallel for
+    for (int i = 0; i &lt; MAX_PARTICLES; ++i) {
+        auto q = state.quaternion[i] ^ wave;
+        transform(position[i], q);
+    }
+}</pre>
+        <div style="font-size:10px; color:#aaa; margin-top: 6px;">&gt;&gt; live JIT compilation [active]</div>
+    </div>
+    <div class="instruction">
+        <i class="fas fa-mouse-pointer"></i> DRAG to ROTATE | SCROLL ZOOM
+    </div>
+</div>
+
+<!-- Three.js and add-ons -->
+<script type="importmap">
+    {
+        "imports": {
+            "three": "https://unpkg.com/three@0.128.0/build/three.module.js",
+            "three/addons/": "https://unpkg.com/three@0.128.0/examples/jsm/"
+        }
+    }
+</script>
+
+<script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+    import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+    import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+    
+    // --- Setup Scene, Camera, Renderer (ultra quality) ---
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x010115);
+    scene.fog = new THREE.FogExp2(0x010115, 0.0006);
+    
+    const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 2000);
+    camera.position.set(20, 12, 28);
+    camera.lookAt(0, 0, 0);
+    
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(window.devicePixelRatio);
+    renderer.toneMapping = THREE.ReinhardToneMapping;
+    renderer.toneMappingExposure = 1.2;
+    document.body.appendChild(renderer.domElement);
+    
+    // --- Post Processing: Bloom for that "pro" glow ---
+    const renderScene = new RenderPass(scene, camera);
+    const bloomPass = new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 1.2, 0.3, 0.85);
+    bloomPass.threshold = 0.1;
+    bloomPass.strength = 1.1;
+    bloomPass.radius = 0.8;
+    const effectComposer = new EffectComposer(renderer);
+    effectComposer.addPass(renderScene);
+    effectComposer.addPass(bloomPass);
+    
+    // --- Orbit Controls with dynamic auto-rotate (toggle) ---
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.05;
+    controls.autoRotate = true;
+    controls.autoRotateSpeed = 1.2;
+    controls.enableZoom = true;
+    controls.enablePan = true;
+    controls.zoomSpeed = 1.0;
+    controls.rotateSpeed = 1.0;
+    controls.target.set(0, 0, 0);
+    
+    let autoRotateFlag = true;
+    document.getElementById('toggleOrbitBtn').addEventListener('click', () => {
+        autoRotateFlag = !autoRotateFlag;
+        controls.autoRotate = autoRotateFlag;
+        const btn = document.getElementById('toggleOrbitBtn');
+        btn.style.borderColor = autoRotateFlag ? '#0ff' : '#f0f';
+        btn.style.color = autoRotateFlag ? '#0ff' : '#f0f';
+    });
+    
+    document.getElementById('resetCamBtn').addEventListener('click', () => {
+        camera.position.set(20, 12, 28);
+        controls.target.set(0, 0, 0);
+        controls.update();
+    });
+    
+    // --- Advanced Particle System: "C++" style, 80k particles with dynamic behavior ---
+    const PARTICLE_COUNT = 75000;
+    const geometry = new THREE.BufferGeometry();
+    
+    // Positions: spherical distribution with fractal noise offsets later
+    const positions = new Float32Array(PARTICLE_COUNT * 3);
+    const colors = new Float32Array(PARTICLE_COUNT * 3);
+    
+    // store custom velocities and phases for C++ like simulation
+    const velocities = new Array(PARTICLE_COUNT).fill().map(() => ({ x: 0, y: 0, z: 0 }));
+    const phases = new Array(PARTICLE_COUNT);
+    
+    for (let i = 0; i < PARTICLE_COUNT; i++) {
+        // spherical shell with radius between 5 and 18
+        const radius = 5 + Math.random() * 13;
+        const theta = Math.random() * Math.PI * 2;
+        const phi = Math.acos(2 * Math.random() - 1);
+        const x = radius * Math.sin(phi) * Math.cos(theta);
+        const y = radius * Math.sin(phi) * Math.sin(theta) * 0.8; // flatten slightly artistic
+        const z = radius * Math.cos(phi);
+        positions[i*3] = x;
+        positions[i*3+1] = y;
+        positions[i*3+2] = z;
+        
+        // colors: based on position and random cyan/magenta/purple gradient
+        const rCol = 0.2 + 0.6 * Math.sin(radius * 0.5);
+        const gCol = 0.3 + 0.7 * Math.cos(theta * 2);
+        const bCol = 0.8 + 0.2 * Math.sin(phi * 5);
+        colors[i*3] = rCol;
+        colors[i*3+1] = gCol;
+        colors[i*3+2] = bCol;
+        
+        phases[i] = Math.random() * Math.PI * 2;
+        // initial tangential velocity for later wave effect
+        velocities[i] = {
+            x: (Math.random() - 0.5) * 0.02,
+            y: (Math.random() - 0.5) * 0.02,
+            z: (Math.random() - 0.5) * 0.02
+        };
+    }
+    
+    geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+    geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+    
+    // Create custom shader material for futuristic look (points with glow)
+    const vertexShader = `
+        attribute vec3 color;
+        varying vec3 vColor;
+        uniform float uTime;
+        void main() {
+            vColor = color;
+            vec3 pos = position;
+            // subtle wave displacement (simulating C++ kernel transforms)
+            float waveX = sin(pos.y * 0.8 + uTime) * 0.08;
+            float waveY = cos(pos.z * 0.7 + uTime * 1.2) * 0.08;
+            float waveZ = sin(pos.x * 0.6 + uTime * 0.9) * 0.08;
+            vec3 finalPos = pos + vec3(waveX, waveY, waveZ);
+            vec4 mvPosition = modelViewMatrix * vec4(finalPos, 1.0);
+            gl_PointSize = (2.8 / - mvPosition.z) * 1.5;
+            gl_PointSize = clamp(gl_PointSize, 2.0, 8.0);
+            gl_Position = projectionMatrix * mvPosition;
+        }
+    `;
+    
+    const fragmentShader = `
+        uniform sampler2D uPointTexture;
+        varying vec3 vColor;
+        void main() {
+            vec2 coord = gl_PointCoord;
+            float dist = length(coord - vec2(0.5));
+            if (dist > 0.5) discard;
+            float alpha = (1.0 - smoothstep(0.2, 0.5, dist)) * 0.9;
+            vec3 glowColor = vColor + vec3(0.3, 0.1, 0.5);
+            gl_FragColor = vec4(glowColor, alpha);
+        }
+    `;
+    
+    const particleMaterial = new THREE.ShaderMaterial({
+        uniforms: {
+            uTime: { value: 0 },
+            uPointTexture: { value: createCircleTexture() }
+        },
+        vertexShader: vertexShader,
+        fragmentShader: fragmentShader,
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending
+    });
+    
+    function createCircleTexture() {
+        const canvas = document.createElement('canvas');
+        canvas.width = 32;
+        canvas.height = 32;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = 'white';
+        ctx.arc(16, 16, 14, 0, 2 * Math.PI);
+        ctx.fill();
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.shadowBlur = 0;
+        const texture = new THREE.CanvasTexture(canvas);
+        return texture;
+    }
+    
+    const particleSystem = new THREE.Points(geometry, particleMaterial);
+    scene.add(particleSystem);
+    
+    // --- Central glowing core + torus knot (extra WOW) ---
+    const coreGeometry = new THREE.IcosahedronGeometry(1.6, 1);
+    const coreMat = new THREE.MeshStandardMaterial({ color: 0xff44aa, emissive: 0x441133, emissiveIntensity: 1.2, metalness: 0.8, roughness: 0.2 });
+    const coreMesh = new THREE.Mesh(coreGeometry, coreMat);
+    scene.add(coreMesh);
+    
+    const knotGeo = new THREE.TorusKnotGeometry(2.8, 0.35, 300, 40, 3, 4);
+    const knotMat = new THREE.MeshStandardMaterial({ color: 0x33ccff, emissive: 0x0088aa, emissiveIntensity: 0.9, wireframe: false, transparent: true, opacity: 0.7 });
+    const knot = new THREE.Mesh(knotGeo, knotMat);
+    scene.add(knot);
+    
+    // Additional floating orbs (energy spheres)
+    const orbGroup = [];
+    for (let i = 0; i < 24; i++) {
+        const sphereGeo = new THREE.SphereGeometry(0.18, 8, 8);
+        const matGlow = new THREE.MeshStandardMaterial({ color: 0x77aaff, emissive: 0x2266aa, emissiveIntensity: 0.6 });
+        const orb = new THREE.Mesh(sphereGeo, matGlow);
+        const rad = 5.2;
+        const ang = (i / 24) * Math.PI * 2;
+        orb.position.set(Math.cos(ang) * rad, Math.sin(ang * 2) * 2.2, Math.sin(ang) * rad);
+        scene.add(orb);
+        orbGroup.push(orb);
+    }
+    
+    // --- Dynamic Lights ---
+    const ambientLight = new THREE.AmbientLight(0x111122);
+    scene.add(ambientLight);
+    const mainLight = new THREE.DirectionalLight(0xffffff, 1);
+    mainLight.position.set(5, 10, 7);
+    scene.add(mainLight);
+    const backLight = new THREE.PointLight(0x3366ff, 0.8);
+    backLight.position.set(-3, 2, -6);
+    scene.add(backLight);
+    const colorLight = new THREE.PointLight(0xff44cc, 0.7);
+    colorLight.position.set(4, 3, 5);
+    scene.add(colorLight);
+    
+    // Additional particle field (starfield) in background for depth
+    const starGeo = new THREE.BufferGeometry();
+    const starCount = 4000;
+    const starPos = [];
+    for (let i = 0; i < starCount; i++) {
+        starPos.push((Math.random() - 0.5) * 400);
+        starPos.push((Math.random() - 0.5) * 200);
+        starPos.push((Math.random() - 0.5) * 150 - 70);
+    }
+    starGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(starPos), 3));
+    const starMat = new THREE.PointsMaterial({ color: 0x88aaff, size: 0.2, transparent: true, blending: THREE.AdditiveBlending });
+    const stars = new THREE.Points(starGeo, starMat);
+    scene.add(stars);
+    
+    // --- Interactive "Quantum Flux" event: massive particle distortion and color shift ---
+    let chaosActive = false;
+    let chaosTime = 0;
+    document.getElementById('chaosBtn').addEventListener('click', () => {
+        chaosActive = true;
+        chaosTime = 2.5; // seconds of effect
+        // temporary C++ like logging
+        const codeBlock = document.getElementById('cppCodeBlock');
+        codeBlock.innerHTML = `// QUANTUM FLUX ENGAGED  
+__declspec(align(16)) void nexus_implode() {
+    #pragma omp simd
+    for (auto& p : particles) {
+        p.vel *= 2.3f;
+        p.color = spectral_shift(p.pos);
+    }
+}`;
+        setTimeout(() => {
+            if(!chaosActive) return;
+            codeBlock.innerHTML = `// Quantum Render Kernel v9.8.2
+#include &lt;nexus/particle_system.h&gt;
+__forceinline void quasar_shader() {
+    static __m128i&nbsp;wave = _mm_set1_epi32(0x7FFFFFFF);
+    #pragma omp parallel for
+    for (int i = 0; i &lt; MAX_PARTICLES; ++i) {
+        auto q = state.quaternion[i] ^ wave;
+        transform(position[i], q);
+    }
+}`;
+        }, 3000);
+        
+        // visual FX: flash light
+        const flashLight = new THREE.PointLight(0xff55ff, 1.5);
+        flashLight.position.set(0, 0, 2);
+        scene.add(flashLight);
+        setTimeout(() => scene.remove(flashLight), 400);
+    });
+    
+    // --- FPS counter (simple) ---
+    let frameCount = 0;
+    let lastTime = performance.now();
+    const fpsElem = document.getElementById('fps');
+    const particleCountElem = document.getElementById('particleCount');
+    particleCountElem.innerText = `PARTICLES: ${PARTICLE_COUNT.toLocaleString()}`;
+    
+    function updateFPS() {
+        frameCount++;
+        const now = performance.now();
+        if (now - lastTime >= 1000) {
+            const fps = Math.round((frameCount * 1000) / (now - lastTime));
+            fpsElem.innerText = `FPS: ${fps}`;
+            frameCount = 0;
+            lastTime = now;
+        }
+    }
+    
+    // CPU load simulation (dynamic string)
+    const cpuSpan = document.getElementById('cpuLoad');
+    let loadIndex = 0;
+    const cpuModes = ["C++ KERNEL v4.2", "AVX-512 OPTIMIZED", "RTX NEURAL RENDER", "QUANTUM ENTANGLEMENT"];
+    
+    // --- Update particle positions dynamically (C++ style simulation loop) ---
+    let time = 0;
+    let lastTimestamp = 0;
+    
+    function animateParticles(deltaTime) {
+        const positionsAttr = geometry.attributes.position;
+        const posArray = positionsAttr.array;
+        const colorAttr = geometry.attributes.color;
+        const colorArray = colorAttr.array;
+        
+        const speed = deltaTime * 1.6;
+        // Chaos effect: increase velocities and distort
+        let chaosFactor = 1.0;
+        if (chaosActive) {
+            chaosTime -= deltaTime;
+            if (chaosTime <= 0) chaosActive = false;
+            chaosFactor = 4.5;
+            // also rotate colors crazily
+        }
+        
+        for (let i = 0; i < PARTICLE_COUNT; i++) {
+            const idx3 = i * 3;
+            let px = posArray[idx3];
+            let py = posArray[idx3+1];
+            let pz = posArray[idx3+2];
+            
+            // natural orbital drift
+            let fx = Math.sin(py * 0.3 + time) * 0.008;
+            let fy = Math.cos(pz * 0.25 + time * 0.9) * 0.008;
+            let fz = Math.sin(px * 0.28 + time * 1.1) * 0.008;
+            
+            if (chaosActive) {
+                fx += (Math.sin(time * 12 + px) * 0.045);
+                fy += (Math.cos(time * 13 + py) * 0.045);
+                fz += (Math.sin(time * 11 + pz) * 0.045);
+                // shift colors
+                if (i % 7 === 0) {
+                    colorArray[idx3] = Math.sin(time * 5 + px) * 0.8 + 0.5;
+                    colorArray[idx3+1] = Math.cos(time * 4.7 + py) * 0.8 + 0.4;
+                    colorArray[idx3+2] = Math.sin(time * 6.2 + pz) * 0.9 + 0.3;
+                }
+            } else {
+                // subtle color drift
+                if (i % 19 === 0) {
+                    colorArray[idx3] += (Math.sin(time * 0.7 + px) * 0.002);
+                    colorArray[idx3+1] += (Math.cos(time * 0.8 + py) * 0.002);
+                    colorArray[idx3+2] += (Math.sin(time * 0.9 + pz) * 0.002);
+                    // clamp
+                    colorArray[idx3] = Math.min(0.95, Math.max(0.2, colorArray[idx3]));
+                    colorArray[idx3+1] = Math.min(0.9, Math.max(0.2, colorArray[idx3+1]));
+                    colorArray[idx3+2] = Math.min(1.0, Math.max(0.3, colorArray[idx3+2]));
+                }
+            }
+            
+            // update positions
+            posArray[idx3] += fx * speed * chaosFactor;
+            posArray[idx3+1] += fy * speed * chaosFactor;
+            posArray[idx3+2] += fz * speed * chaosFactor;
+            
+            // radius bound: keep inside donut like shape, but wrap attract to center
+            let rad = Math.hypot(posArray[idx3], posArray[idx3+1], posArray[idx3+2]);
+            if (rad > 24) {
+                // bring back inward
+                posArray[idx3] *= 0.99;
+                posArray[idx3+1] *= 0.99;
+                posArray[idx3+2] *= 0.99;
+            } else if (rad < 3.5 && !chaosActive) {
+                // gentle push outward
+                posArray[idx3] *= 1.01;
+                posArray[idx3+1] *= 1.01;
+                posArray[idx3+2] *= 1.01;
+            }
+        }
+        
+        geometry.attributes.position.needsUpdate = true;
+        geometry.attributes.color.needsUpdate = true;
+    }
+    
+    // --- Animation Loop & Dynamic Visuals ---
+    let previousTime = performance.now() / 1000;
+    
+    function renderFrame() {
+        const now = performance.now() / 1000;
+        let delta = Math.min(0.033, now - previousTime);
+        if (delta < 0) delta = 0.016;
+        previousTime = now;
+        time += delta;
+        
+        // update particle sim
+        animateParticles(delta);
+        
+        // update shader uniform time
+        particleMaterial.uniforms.uTime.value = time;
+        
+        // rotate central knot and core
+        knot.rotation.x = time * 0.25;
+        knot.rotation.y = time * 0.4;
+        knot.rotation.z = time * 0.2;
+        coreMesh.rotation.x = time * 0.3;
+        coreMesh.rotation.y = time * 0.5;
+        
+        // floating orbs
+        orbGroup.forEach((orb, idx) => {
+            const t = time * 0.8;
+            const radBase = 5.0;
+            const angle = idx * 0.26 + t;
+            orb.position.x = Math.cos(angle) * radBase;
+            orb.position.z = Math.sin(angle) * radBase;
+            orb.position.y = Math.sin(angle * 2.3) * 2.2;
+        });
+        
+        // dynamic light color shift
+        colorLight.intensity = 0.7 + Math.sin(time * 1.9) * 0.3;
+        backLight.intensity = 0.6 + Math.cos(time * 1.2) * 0.3;
+        
+        // update stars rotation slowly
+        stars.rotation.y += 0.0005;
+        stars.rotation.x += 0.0003;
+        
+        // update CPU load indicator text
+        if (Math.floor(time * 1.5) % 70 === 0) {
+            loadIndex = (loadIndex + 1) % cpuModes.length;
+            cpuSpan.innerHTML = cpuModes[loadIndex];
+        }
+        
+        // update controls and render via effect composer
+        controls.update(); // respects autoRotate flag
+        effectComposer.render();
+        
+        updateFPS();
+        
+        requestAnimationFrame(renderFrame);
+    }
+    
+    // handle resize
+    window.addEventListener('resize', onWindowResize, false);
+    function onWindowResize() {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        effectComposer.setSize(window.innerWidth, window.innerHeight);
+    }
+    
+    // start the engine
+    renderFrame();
+    
+    // small console greeting (C++ style)
+    console.log("%c⚡ C++ Quantum Nexus Engine Initialized | 75k particles | Real-time GLSL JIT", "color: #0ff; font-size: 16px; font-family: monospace;");
+</script>
+</body>
+</html>
